@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: parcel-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:parcel}
+    username: ${DB_USERNAME:parcel}
+    password: ${DB_PASSWORD:parcel}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  threads:
+    virtual:
+      enabled: true
+
+parcel:
+  banner: "Parcel tracking"
+  notify-url: http://localhost:8081
+  faults:
+    error-rate: 0.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
