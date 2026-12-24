@@ -13,6 +13,7 @@ public class Parcel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @jakarta.persistence.Column(name = "recipient_name")
     private String recipient;
     private String destination;
     private String status;
