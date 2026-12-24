@@ -17,6 +17,7 @@ public class Parcel {
     private String destination;
     private String status;
     private Instant createdAt;
+    private Integer weightGrams;
 
     protected Parcel() {
     }
@@ -46,5 +47,9 @@ public class Parcel {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Integer getWeightGrams() {
+        return weightGrams;
     }
 }
