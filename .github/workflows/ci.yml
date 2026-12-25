@@ -35,7 +35,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           for app in parcel-api notify-service; do
-            image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/$app:${{ steps.tag.outputs.tag }}"
+            image="ghcr.io/${GITHUB_REPOSITORY}/$app:${{ steps.tag.outputs.tag }}"
             docker build --build-arg APP="$app" -t "$image" .
             docker push "$image"
           done

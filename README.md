@@ -25,6 +25,6 @@ lab/images.sh     # build and push version 1.0.0
 | `.github/workflows/` | Chapter 10 |
 | `drills/` | Chapter 24 |
 
-The book uses tags `1.1.0` (adds a column) and `1.2.0` (renames a column, to
-show why that is dangerous). They are the git tag `v1.1.0` and the branch
-`drill/breaking-rename`: check one out and run `lab/images.sh <version>`.
+The book uses versions `1.1.0` (adds a column) and `1.2.0` (renames a column),
+to show why that is dangerous). Check out `release/1.1.0` or
+`drill/breaking-rename`, then run `lab/images.sh <version>`.
