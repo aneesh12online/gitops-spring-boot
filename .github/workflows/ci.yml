@@ -36,7 +36,9 @@ jobs:
         run: |
           for app in parcel-api notify-service; do
             image="ghcr.io/${GITHUB_REPOSITORY}/$app:${{ steps.tag.outputs.tag }}"
-            docker build --build-arg APP="$app" -t "$image" .
+            docker build --build-arg APP="$app" \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+              -t "$image" .
             docker push "$image"
           done
     outputs:
