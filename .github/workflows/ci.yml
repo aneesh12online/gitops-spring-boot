@@ -1,0 +1,65 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Test and package
+        run: mvn -B verify
+      - name: Choose the image tag
+        id: tag
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the images
+        if: github.ref == 'refs/heads/main'
+        run: |
+          for app in parcel-api notify-service; do
+            image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/$app:${{ steps.tag.outputs.tag }}"
+            docker build --build-arg APP="$app" -t "$image" .
+            docker push "$image"
+          done
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+
+  # The only thing CI does to the cluster: change a line in the config repo.
+  update-dev:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.UPDATE_CONFIG == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/gitops-spring-boot-config
+          token: ${{ secrets.CONFIG_REPO_TOKEN }}
+      - name: Point dev at the new images
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          for app in parcel-api notify-service; do
+            ./ci/set-tag.sh dev "$app" "$TAG"
+          done
+          git config user.name "parcel-ci"
+          git config user.email "parcel-ci@users.noreply.github.com"
+          git commit -am "dev: deploy $TAG"
+          git push
